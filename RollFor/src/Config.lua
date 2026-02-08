@@ -67,6 +67,9 @@ function M.new( db, event_bus )
     if db.default_rolling_time_seconds == nil then db.default_rolling_time_seconds = 8 end
     if db.master_loot_frame_rows == nil then db.master_loot_frame_rows = 5 end
     if db.auto_master_loot == nil then db.auto_master_loot = true end
+    if db.auto_master_looter_name == nil then db.auto_master_looter_name = "" end
+    if db.auto_group_loot == nil then db.auto_group_loot = true end
+    if db.auto_group_loot_quality == nil then db.auto_group_loot_quality = "Uncommon" end
     if db.auto_loot == nil then db.auto_loot = true end
     if db.handle_plus_ones == nil then db.handle_plus_ones = false end
     if db.plus_one_prompt == nil then db.plus_one_prompt = false end
@@ -514,6 +517,8 @@ function M.new( db, event_bus )
     keep_award_data = get( "keep_award_data" ),
     quick_award_ctrl = get( "quick_award_ctrl" ),
     notify_subscribers = notify_subscribers
+    auto_master_looter_name = get( "auto_master_looter_name" )
+    auto_group_loot_quality = get( "auto_group_loot_quality" )
   }
 
   for toggle_key, _ in pairs( toggles ) do

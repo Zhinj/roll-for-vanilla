@@ -199,7 +199,21 @@ function M.new( popup_builder, awarded_loot, version_broadcast, event_bus, confi
       e.create_config( "Master loot warning", "show_ml_warning", "checkbox", "Show a warning if no master looter is set when targeting a boss.", notify )
       e.create_config( "Auto raid-roll", "auto_raid_roll", "checkbox", "Automatically do a raid-roll if no one rolls for an item.", notify )
       e.create_config( "Auto group loot", "auto_group_loot", "checkbox", "Automatically sets loot mode back to group loot after boss is looted.", notify )
+      e.create_config( "Auto-group loot threshold", "auto_group_loot_quality", "dropdown",
+        "Select item quality when auto-group loot is triggered.", nil, {
+          { text = "Poor",      value = "Poor" },
+          { text = "Common",    value = "Common" },
+          { text = "Uncommon",  value = "Uncommon" },
+          { text = "Rare",      value = "Rare" },
+          { text = "Epic",      value = "Epic" },
+        } )
       e.create_config( "Auto master loot", "auto_master_loot", "checkbox", "Automatically sets loot mode to master looter when a boss is targeted.", notify )
+      e.create_config( "Master looter name", "auto_master_looter_name", "text|width=120",
+        "Specify which player should be set as master looter when Auto master loot triggers. Leave blank to set yourself.",
+        function( value )
+          if this.disabled then return end
+          config_db[ "auto_master_looter_name" ] = value
+        end )
 
       e.create_config( "Minimap", "", "header" )
       e.create_config( "Hide minimap icon", "minimap_button_hidden", "checkbox", nil, notify )

@@ -350,7 +350,7 @@ local function create_components()
   M.auto_group_loot = m.AutoGroupLoot.new( M.loot_list, M.config, m.BossList.zones, M.player_info )
 
   -- TODO: Add type.
-  M.auto_master_loot = m.AutoMasterLoot.new( M.config, m.BossList.zones, M.player_info )
+  M.auto_master_loot = m.AutoMasterLoot.new( M.config, m.BossList.zones, M.player_info, M.group_roster )
 
   -- TODO: Add type.
   M.softres_roll_gui_data = m.SoftResRollGuiData.new( M.softres, M.group_roster )

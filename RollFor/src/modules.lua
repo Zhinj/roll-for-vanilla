@@ -231,6 +231,20 @@ function M.decolorize( input )
   return input and string.gsub( input, "|c%x%x%x%x%x%x%x%x([^|]+)|r", "%1" )
 end
 
+function M.quality_value( q )
+  if not q then return 2 end
+  if type( q ) == "number" then return q end
+  local s = string.lower( tostring( q ) )
+  if s == "poor" then return 0 end
+  if s == "common" then return 1 end
+  if s == "uncommon" then return 2 end
+  if s == "rare" then return 3 end
+  if s == "epic" then return 4 end
+  local n = tonumber( s )
+  if n then return n end
+  return 2
+end
+
 function M.dump( o )
   if not o then return "nil" end
   if type( o ) ~= 'table' then return tostring( o ) end

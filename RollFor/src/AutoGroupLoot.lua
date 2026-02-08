@@ -44,14 +44,32 @@ function M.new( loot_list, config, boss_list, player_info )
     local is_a_boss = m.table_contains_value( bosses, m_target_name )
 
     if is_a_boss and config.auto_group_loot() and m.is_master_loot() and player_info.is_leader() then
-      m.api.SetLootMethod( "group" )
+      local quality = (config.auto_group_loot_quality and config.auto_group_loot_quality()) or "Uncommon"
+      local qn = m.quality_value( quality )
+      m.api.SetLootMethod( "group", qn )
+    end
+  end
+
+  local function on_chat_msg_whisper( msg, sender )
+    if not msg or not sender then return end
+    local trimmed = string.gsub( msg, "^%s*(.-)%s*$", "%1" )
+    if string.lower( trimmed ) == "group loot" then
+      local sender_name = m.decolorize( sender ) or sender
+      sender_name = string.match( sender_name, "([^%-]+)" ) or sender_name
+      local configured_ml = (config.auto_master_looter_name and config.auto_master_looter_name()) or ""
+      if configured_ml ~= "" and string.lower( configured_ml ) == string.lower( sender_name ) then
+        local quality = (config.auto_group_loot_quality and config.auto_group_loot_quality()) or "Uncommon"
+        local qn = m.quality_value( quality )
+        m.api.SetLootMethod( "group", qn )
+      end
     end
   end
 
   ---@type AutoGroupLoot
   return {
     on_loot_opened = on_loot_opened,
-    on_loot_slot_cleared = on_loot_slot_cleared
+    on_loot_slot_cleared = on_loot_slot_cleared,
+    on_chat_msg_whisper = on_chat_msg_whisper
   }
 end
 
