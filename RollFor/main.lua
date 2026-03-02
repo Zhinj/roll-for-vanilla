@@ -36,7 +36,34 @@ local function update_minimap_icon()
   end
 end
 
+local last_softres_check_time = 0
+local cached_softres_check_result = nil
+
+local function update_minimap_icon_cached()
+  local now = m.lua.time()
+
+  if now - last_softres_check_time < 1 and cached_softres_check_result then
+    local result = cached_softres_check_result
+    if result == M.softres_check.ResultType.NoItemsFound then
+      M.minimap_button.set_icon( M.minimap_button.ColorType.White )
+    elseif result == M.softres_check.ResultType.SomeoneIsNotSoftRessing then
+      M.minimap_button.set_icon( M.minimap_button.ColorType.Orange )
+    elseif result == M.softres_check.ResultType.FoundOutdatedData then
+      M.minimap_button.set_icon( M.minimap_button.ColorType.Red )
+    else
+      M.minimap_button.set_icon( M.minimap_button.ColorType.Green )
+    end
+    return
+  end
+
+  last_softres_check_time = now
+  update_minimap_icon()
+  cached_softres_check_result = M.softres_check.check_softres( true )
+end
+
 local function on_softres_status_changed()
+  last_softres_check_time = 0
+  cached_softres_check_result = nil
   update_minimap_icon()
 end
 
@@ -646,24 +673,26 @@ local function on_master_looter_changed( player_name )
 end
 
 function M.on_chat_msg_system( message )
-  for player_name, roll, min, max in string.gmatch( message, "([^%s]+) rolls (%d+) %((%d+)%-(%d+)%)" ) do
-    on_roll( player_name, tonumber( roll ), tonumber( min ), tonumber( max ) )
-    return
-  end
+  if not message or #message < 10 then return end
 
-  if string.find( message, "^Looting changed to" ) then
+  if string.find( message, " rolls " ) then
+    for player_name, roll, min, max in string.gmatch( message, "([^%s]+) rolls (%d+) %((%d+)%-(%d+)%)" ) do
+      on_roll( player_name, tonumber( roll ), tonumber( min ), tonumber( max ) )
+      return
+    end
+  elseif string.find( message, "^Looting changed to" ) then
     on_loot_method_changed()
     return
-  end
-
-  for player_name in string.gmatch( message, "(.-) is now the loot master%." ) do
-    on_master_looter_changed( player_name )
-    return
-  end
-
-  for giver_name, item_name, recipient_name in string.gmatch( message, "([^%s]+) trades item (.+) to ([^%s]+)%." ) do
-    on_raid_trade( giver_name, recipient_name, item_name )
-    return
+  elseif string.find( message, "loot master" ) then
+    for player_name in string.gmatch( message, "(.-) is now the loot master%." ) do
+      on_master_looter_changed( player_name )
+      return
+    end
+  elseif string.find( message, "trades item" ) then
+    for giver_name, item_name, recipient_name in string.gmatch( message, "([^%s]+) trades item (.+) to ([^%s]+)%." ) do
+      on_raid_trade( giver_name, recipient_name, item_name )
+      return
+    end
   end
 end
 
@@ -889,7 +918,7 @@ end
 
 function M.on_group_changed()
   M.name_matcher.auto_match()
-  update_minimap_icon()
+  update_minimap_icon_cached()
 end
 
 function M.on_chat_msg_addon( name, message, _, sender )

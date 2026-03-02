@@ -10,6 +10,7 @@ local lua50 = table.setn and true or false
 
 function M.handle_events( main )
   local init = false
+  local group_update_pending = false
   local function event_handler( _, _event, _arg1, _arg2, _arg3, _arg4, _arg5 )
     ---@diagnostic disable-next-line: undefined-global
     local event = lua50 and event or _event
@@ -33,9 +34,15 @@ function M.handle_events( main )
     if not init then return end
 
     if event == "GROUP_ROSTER_UPDATE" or event == "PARTY_MEMBERS_CHANGED" then
-      main.version_broadcast.on_group_changed()
-      main.on_group_changed()
-      main.new_group_event.on_group_changed()
+      if not group_update_pending then
+        group_update_pending = true
+        main.ace_timer.ScheduleTimer( main, function()
+          main.version_broadcast.on_group_changed()
+          main.on_group_changed()
+          main.new_group_event.on_group_changed()
+          group_update_pending = false
+        end, 0.15 )
+      end
     elseif event == "CHAT_MSG_PARTY" then
       main.roll_for_ad.on_chat_msg_party( arg1, arg2 )
       -- main.on_chat_msg_system( arg1, arg2, arg3, arg4, arg5 )

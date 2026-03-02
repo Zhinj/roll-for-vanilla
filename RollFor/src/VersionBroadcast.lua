@@ -24,6 +24,7 @@ local c = m.colorize_player_by_class
 ---@param player_info PlayerInfo
 ---@param my_version string
 function M.new( db, player_info, my_version )
+  local last_group_broadcast = 0
   local function version_recently_reminded()
     if not db.last_new_version_reminder_timestamp then return false end
 
@@ -56,6 +57,9 @@ function M.new( db, player_info, my_version )
   end
 
   local function on_group_changed()
+    local now = m.lua.time()
+    if now - last_group_broadcast < 5 then return end
+    last_group_broadcast = now
     broadcast_version_to_the_group()
   end
 
